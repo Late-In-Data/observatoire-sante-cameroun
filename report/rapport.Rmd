@@ -1,0 +1,239 @@
+---
+title: "Analyse des consultations de sante — Cameroun 2025"
+subtitle: "De la donnee brute aux recommandations : rapport d'analyse"
+author: "Analyste Data — Programme de sante publique"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    theme: flatly
+    highlight: tango
+    fig_caption: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE, fig.align = "center")
+library(dplyr)
+library(knitr)
+
+raw   <- readRDS("../data/01_raw.rds")
+clean <- readRDS("../data/clean_data.rds")
+df    <- readRDS("../data/transformed_data.rds")
+
+kbl2 <- function(x, ...) {
+  kable(x, ..., format = "html", table.attr = "class=\"table table-striped table-hover table-condensed\"")
+}
+```
+
+# 1. Contexte
+
+Ce rapport documente l'analyse d'un jeu de donnees simulant des **consultations dans
+des centres de sante du Cameroun** en 2025, dans le cadre d'une collaboration entre
+notre organisation et un ministere de la sante. Le ministere collecte ces donnees
+dans plusieurs centres repartis sur les 10 regions du pays.
+
+Comme c'est presque toujours le cas en entreprise, **les donnees brutes sont sales** :
+valeurs manquantes, doublons, fautes de frappe, categories incoherentes, formats de
+date incoherents et valeurs aberrantes. L'objectif de ce travail est de suivre le
+workflow complet d'un data analyst — import, exploration, nettoyage, transformation,
+analyse business, visualisation, statistiques descriptives, dashboard et
+recommandations — pour transformer ces donnees brutes en decisions concretes.
+
+Le dataset brut contient **`r format(nrow(raw), big.mark=" ")` lignes** et
+**`r ncol(raw)` colonnes** couvrant `r n_distinct(raw$facility_name)` centres de sante
+dans `r n_distinct(na.omit(raw$region))` intitules de region (avant nettoyage des
+fautes de frappe).
+
+# 2. Qualite des donnees brutes (exploration)
+
+L'exploration a mis en evidence les problemes suivants :
+
+| Probleme constate | Ampleur |
+|---|---|
+| Consultations dupliquees (meme patient/date/centre saisi 2 fois) | 300 patient_id concernes (232 doublons stricts) |
+| Region : fautes de frappe / casse (`CENTER`, `Ctr`, `litoral`, `SW`, ...) | 10 intitules reels caches derriere 20 variantes |
+| Region manquante | 518 lignes (5,0 %) |
+| Genre : variantes (`Male`, `M`, `Masculin`, `male`, ...) | 512 lignes manquantes (5,0 %) |
+| Diagnostic manquant | 800 lignes (7,8 %), reparti uniformement entre types de consultation |
+| Cout de traitement manquant | 516 lignes (5,0 %) |
+| Cout de traitement negatif (erreur de saisie) | 16 lignes |
+| Cout de traitement aberrant (regle IQR, > 42,83 $) | 39 lignes |
+| Age negatif ou superieur a 110 ans | 50 lignes (17 negatifs, 33 superieurs a 110) |
+| Statut d'assurance manquant | 520 lignes (5,0 %) |
+| Dates dans deux formats (`AAAA-MM-JJ` et `JJ/MM/AAAA`) | 200 lignes au format `JJ/MM/AAAA` |
+
+# 3. Nettoyage applique
+
+Chaque probleme a ete traite avec une regle documentee et reproductible
+(voir `R/03_cleaning.R`) :
+
+- **Dates** : les deux formats ont ete detectes et convertis en type `Date` unique.
+- **Region** : normalisation des fautes de frappe et de casse vers les 10 intitules
+  officiels. Les regions manquantes ont ete **imputees a partir du district**, chaque
+  district appartenant sans ambiguite a une seule region reelle (verifie sur les
+  lignes non manquantes avant imputation).
+- **Genre** : normalisation vers `Homme` / `Femme`; les valeurs manquantes restent
+  etiquetees `Non renseigne` (aucune imputation fiable possible).
+- **Diagnostic** : les valeurs manquantes sont etiquetees `Non renseigne` (la
+  proportion de manquants est stable selon le type de consultation, ce qui ecarte un
+  biais systematique justifiant une imputation).
+- **Cout du traitement** : les valeurs negatives sont invalidees, les valeurs situees
+  au-dela de la borne superieure IQR (regle statistique standard) sont traitees comme
+  aberrantes, puis les valeurs manquantes/aberrantes sont **imputees par la mediane du
+  type de consultation correspondant** (plus precis qu'une mediane globale).
+- **Age** : les ages negatifs ou superieurs a 110 ans sont invalides puis imputes par
+  la mediane du type de consultation.
+- **Doublons** : suppression des consultations strictement dupliquees
+  (meme patient, meme date, meme centre, meme type de consultation).
+
+```{r qualite-avant-apres}
+comparatif <- data.frame(
+  Etape = c("Donnees brutes", "Donnees nettoyees"),
+  Lignes = c(nrow(raw), nrow(clean)),
+  `Valeurs manquantes (total)` = c(sum(sapply(raw, function(x) sum(is.na(x)))), sum(sapply(clean, function(x) sum(is.na(x))))),
+  check.names = FALSE
+)
+kbl2(comparatif, caption = "Effet du nettoyage sur le volume et la completude des donnees")
+```
+
+# 4. Statistiques descriptives
+
+```{r stats-desc}
+desc <- data.frame(
+  Variable = c("Age du patient (ans)", "Cout du traitement ($)"),
+  Moyenne  = c(round(mean(df$patient_age), 1), round(mean(df$treatment_cost), 2)),
+  Mediane  = c(round(median(df$patient_age), 1), round(median(df$treatment_cost), 2)),
+  `Ecart-type` = c(round(sd(df$patient_age), 1), round(sd(df$treatment_cost), 2)),
+  Min = c(min(df$patient_age), min(df$treatment_cost)),
+  Max = c(max(df$patient_age), max(df$treatment_cost)),
+  check.names = FALSE
+)
+kbl2(desc, caption = "Statistiques descriptives des variables numeriques cles")
+```
+
+Le dataset final compte **`r format(nrow(df), big.mark=" ")` consultations**
+reparties sur `r n_distinct(df$facility_name)` centres de sante. La correlation entre
+l'age du patient et le cout du traitement est quasi nulle (r = `r round(cor(df$patient_age, df$treatment_cost), 2)`),
+ce qui indique que le cout est determine par le diagnostic et le type de
+consultation plutot que par l'age.
+
+# 5. Resultats cles (analyse business)
+
+## 5.1 Repartition geographique
+
+```{r fig-region, out.width='85%'}
+include_graphics("../outputs/figures/01_consultations_par_region.png")
+```
+
+Les 10 regions presentent un volume de consultations globalement homogene
+(entre 900 et 1 100 consultations chacune sur l'annee), ce qui reflete la
+structure equilibree de l'echantillon de centres suivis.
+
+## 5.2 Diagnostics les plus frequents
+
+```{r fig-diag, out.width='85%'}
+include_graphics("../outputs/figures/02_diagnostics_frequents.png")
+```
+
+L'anemie, la malnutrition et les infections respiratoires dominent les
+diagnostics enregistres — un profil coherent avec les priorites de sante
+publique en Afrique subsaharienne (maladies infectieuses et nutritionnelles).
+
+## 5.3 Evolution mensuelle
+
+```{r fig-trend, out.width='85%'}
+include_graphics("../outputs/figures/03_evolution_mensuelle.png")
+```
+
+## 5.4 Cout du traitement
+
+```{r fig-cost, out.width='85%'}
+include_graphics("../outputs/figures/04_cout_moyen_par_diagnostic.png")
+```
+
+Le diabete, la tuberculose et l'hypertension — des pathologies chroniques
+necessitant un suivi prolonge — presentent les couts moyens de traitement les
+plus eleves.
+
+## 5.5 Ruptures de stock de medicaments
+
+```{r fig-stockout, out.width='85%'}
+include_graphics("../outputs/figures/05_taux_rupture_stock_region.png")
+```
+
+Le taux de rupture de stock global s'eleve a **`r round(100*mean(df$is_stockout),1)` %**
+des consultations, avec des ecarts significatifs entre regions — un signal
+d'alerte logistique pour la chaine d'approvisionnement en medicaments.
+
+## 5.6 Couverture d'assurance
+
+```{r fig-insurance, out.width='70%'}
+include_graphics("../outputs/figures/06_couverture_assurance.png")
+```
+
+Seuls **`r round(100*mean(df$is_insured),1)` %** des patients sont couverts par
+une assurance, ce qui constitue un obstacle majeur a l'acces aux soins pour la
+majorite de la population suivie.
+
+## 5.7 Profil demographique
+
+```{r fig-pyramid, out.width='85%'}
+include_graphics("../outputs/figures/07_pyramide_ages.png")
+```
+
+La tranche 25-44 ans concentre le plus grand nombre de consultations,
+et la repartition hommes/femmes est globalement equilibree au sein de chaque
+tranche d'age.
+
+# 6. Recommandations
+
+Sur la base de ces resultats, nous recommandons au ministere de la sante :
+
+1. **Renforcer la chaine d'approvisionnement en medicaments** dans les regions a
+   taux de rupture de stock eleve (voir section 5.5), en priorisant les diagnostics
+   les plus frequemment concernes par une rupture (diarrhee, typhoide, diabete).
+2. **Etendre la couverture d'assurance maladie**, en particulier dans les zones ou
+   le taux de couverture est le plus faible, pour reduire la barriere financiere a
+   l'acces aux soins — potentiellement en priorite sur les regions rurales.
+3. **Deployer des programmes cibles de lutte contre l'anemie et la malnutrition**,
+   les deux diagnostics dominants, avec une attention particuliere aux tranches
+   d'age les plus jeunes ou ces pathologies sont surrepresentees.
+4. **Budgetiser en priorite les maladies chroniques** (diabete, tuberculose,
+   hypertension) dont le cout de traitement moyen est significativement plus eleve,
+   et envisager des protocoles de prise en charge prolongee.
+5. **Ameliorer la qualite de la saisie des donnees en centre de sante** : la
+   proportion de valeurs manquantes/incoherentes (region, genre, diagnostic, cout)
+   avoisine 5 a 8 % selon les champs — une formation courte des agents de saisie et
+   des listes deroulantes standardisees (plutot que du texte libre) elimineraient la
+   quasi-totalite des fautes de frappe observees.
+6. **Suivre mensuellement le tableau de bord interactif** (voir livrable Shiny) pour
+   detecter rapidement toute derive regionale (hausse des consultations, ruptures de
+   stock, couts anormaux).
+
+# 7. Limites et prochaines etapes
+
+- Les valeurs imputees (age, cout — voir tableau ci-dessous) representent une
+  approximation statistique et non une mesure reelle ; elles sont signalees par des
+  indicateurs `age_imputed` / `cost_imputed` dans le jeu de donnees final pour rester
+  transparentes dans toute analyse ulterieure.
+- Le dataset couvre une seule annee (2025) : une analyse pluriannuelle permettrait de
+  degager de veritables tendances plutot qu'une photographie ponctuelle.
+- Une donnee de population par region permettrait de calculer des taux de
+  consultation rapportes a la population plutot que des volumes bruts.
+
+```{r imputation-summary}
+imput <- data.frame(
+  Indicateur = c("Ages imputes (valeur aberrante -> mediane)",
+                 "Couts imputes (valeur manquante/aberrante -> mediane)",
+                 "Couts identifies comme aberrants (regle IQR)"),
+  Nombre = c(sum(df$age_imputed), sum(df$cost_imputed), sum(df$cost_outlier))
+)
+kbl2(imput, caption = "Transparence sur les valeurs imputees lors du nettoyage")
+```
+
+---
+
+*Rapport genere automatiquement a partir du pipeline R (`R/01_import.R` a
+`R/07_descriptive_stats.R`). Le tableau de bord interactif complet est disponible
+dans le dossier `shiny_app/`.*

@@ -1,0 +1,145 @@
+=============================================================
+RAPPORT D'EXPLORATION - donnees brutes de consultations
+=============================================================
+
+--- Structure ---
+spc_tbl_ [10,300 × 12] (S3: spec_tbl_df/tbl_df/tbl/data.frame)
+ $ patient_id          : chr [1:10300] "PAT00001" "PAT00002" "PAT00003" "PAT00004" ...
+ $ consultation_date   : chr [1:10300] "2025-05-06" "2025-08-05" "2025-11-05" "2025-08-18" ...
+ $ region              : chr [1:10300] "Littoral" "Sud-Ouest" "Nord" "Sud-Ouest" ...
+ $ district            : chr [1:10300] "Douala I" "Buea" "Garoua" "Limbe" ...
+ $ facility_name       : chr [1:10300] "District Hospital Douala I" "Centre de Santé Urbain Buea" "Centre de Santé Urbain Garoua" "Centre Médical Intégré Limbe" ...
+ $ patient_age         : num [1:10300] 38 25 58 21 34 11 56 20 19 29 ...
+ $ gender              : chr [1:10300] "Male" "Male" "Male" "Female" ...
+ $ diagnosis           : chr [1:10300] "Infection Respiratoire" "Paludisme" "Tuberculose" NA ...
+ $ treatment_cost      : num [1:10300] 14.3 10.8 31.8 14.7 20.4 ...
+ $ medication_available: chr [1:10300] "Available" "Available" "Available" "Available" ...
+ $ consultation_type   : chr [1:10300] "Outpatient" "Outpatient" "Emergency" "Emergency" ...
+ $ insurance_status    : chr [1:10300] "Uninsured" "Uninsured" "Uninsured" "Insured" ...
+ - attr(*, "spec")=List of 3
+  ..$ cols   :List of 12
+  .. ..$ patient_id          : list()
+  .. .. ..- attr(*, "class")= chr [1:2] "collector_character" "collector"
+  .. ..$ consultation_date   : list()
+  .. .. ..- attr(*, "class")= chr [1:2] "collector_character" "collector"
+  .. ..$ region              : list()
+  .. .. ..- attr(*, "class")= chr [1:2] "collector_character" "collector"
+  .. ..$ district            : list()
+  .. .. ..- attr(*, "class")= chr [1:2] "collector_character" "collector"
+  .. ..$ facility_name       : list()
+  .. .. ..- attr(*, "class")= chr [1:2] "collector_character" "collector"
+  .. ..$ patient_age         : list()
+  .. .. ..- attr(*, "class")= chr [1:2] "collector_double" "collector"
+  .. ..$ gender              : list()
+  .. .. ..- attr(*, "class")= chr [1:2] "collector_character" "collector"
+  .. ..$ diagnosis           : list()
+  .. .. ..- attr(*, "class")= chr [1:2] "collector_character" "collector"
+  .. ..$ treatment_cost      : list()
+  .. .. ..- attr(*, "class")= chr [1:2] "collector_double" "collector"
+  .. ..$ medication_available: list()
+  .. .. ..- attr(*, "class")= chr [1:2] "collector_character" "collector"
+  .. ..$ consultation_type   : list()
+  .. .. ..- attr(*, "class")= chr [1:2] "collector_character" "collector"
+  .. ..$ insurance_status    : list()
+  .. .. ..- attr(*, "class")= chr [1:2] "collector_character" "collector"
+  ..$ default: list()
+  .. ..- attr(*, "class")= chr [1:2] "collector_guess" "collector"
+  ..$ delim  : chr ","
+  ..- attr(*, "class")= chr "col_spec"
+ - attr(*, "problems")=<externalptr> 
+
+--- Apercu (6 premieres lignes) ---
+# A tibble: 6 × 12
+  patient_id consultation_date region  district facility_name patient_age gender
+  <chr>      <chr>             <chr>   <chr>    <chr>               <dbl> <chr> 
+1 PAT00001   2025-05-06        Littor… Douala I District Hos…          38 Male  
+2 PAT00002   2025-08-05        Sud-Ou… Buea     Centre de Sa…          25 Male  
+3 PAT00003   2025-11-05        Nord    Garoua   Centre de Sa…          58 Male  
+4 PAT00004   2025-08-18        Sud-Ou… Limbe    Centre Médic…          21 Female
+5 PAT00005   2025-03-21        Adamao… Tibati   District Hos…          34 Male  
+6 PAT00006   2025-07-03        Littor… Douala … Hôpital Régi…          11 Female
+# ℹ 5 more variables: diagnosis <chr>, treatment_cost <dbl>,
+#   medication_available <chr>, consultation_type <chr>, insurance_status <chr>
+
+--- Valeurs manquantes par colonne ---
+                colonne n_manquant  pct
+1            patient_id          0 0.00
+2     consultation_date          0 0.00
+3                region        518 5.03
+4              district          0 0.00
+5         facility_name          0 0.00
+6           patient_age          0 0.00
+7                gender        512 4.97
+8             diagnosis        800 7.77
+9        treatment_cost        516 5.01
+10 medication_available          0 0.00
+11    consultation_type          0 0.00
+12     insurance_status        520 5.05
+
+--- Doublons ---
+Lignes strictement identiques : 232 
+patient_id apparaissant plus d'une fois : 300 
+
+--- Categories incoherentes : region ---
+
+      CENTER          Ctr       centre      litoral    sud ouest           SW 
+          25           25           28           33           34           40 
+    LITTORAL         <NA>    Sud-Ouest       Centre     Littoral         Nord 
+          46          518          856          899          914          942 
+  Nord-Ouest        Ouest          Est          Sud Extrême-Nord     Adamaoua 
+         966          967          978          988          997         1044 
+
+--- Categories incoherentes : gender ---
+
+Masculin        F  Feminin        M   female     male     <NA>     Male 
+     143      158      165      167      171      174      512     4360 
+  Female 
+    4450 
+
+--- Categories : diagnosis ---
+
+                  <NA>           Hypertension                Diabète 
+                   800                   1017                   1026 
+              Diarrhée               Typhoïde            Tuberculose 
+                  1042                   1048                   1049 
+             Paludisme Infection Respiratoire           Malnutrition 
+                  1053                   1057                   1087 
+                Anémie 
+                  1121 
+
+--- Categories : consultation_type ---
+
+  Emergency  Outpatient   Follow-up Vaccination    Prenatal 
+       2004        2026        2070        2096        2104 
+
+--- Categories : medication_available ---
+
+ Stockout Available 
+     1843      8457 
+
+--- Categories : insurance_status ---
+
+     <NA>   Insured Uninsured 
+      520      3456      6324 
+
+--- Valeurs aberrantes : patient_age ---
+Min : -5 | Max : 222 
+Ages negatifs : 17 
+Ages > 110 ans : 33 
+
+--- Valeurs aberrantes : treatment_cost ---
+Min : -100 | Max : 50000 
+Couts negatifs : 16 
+    25%     50%     75%     95%     99% 
+10.8500 16.3500 23.6400 33.0685 38.7685 
+Borne superieure IQR (outliers) : 42.83 
+Nb valeurs au-dessus de la borne IQR : 39 
+
+--- Dates ---
+Dates non convertibles : 200 
+Etendue : 2025-01-01 -> 2025-12-31 
+
+--- Coherence district / region (avant nettoyage) ---
+Nombre de couples district-region distincts : 51 
+(un district devrait correspondre a une seule region reelle ; les variantes
+ ci-dessus sont des fautes de frappe/casse a corriger)

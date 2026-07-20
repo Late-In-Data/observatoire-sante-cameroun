@@ -1,0 +1,70 @@
+=============================================================
+STATISTIQUES DESCRIPTIVES - consultations de sante (Cameroun, 2025)
+=============================================================
+
+Nombre total de consultations : 10000 
+Nombre de centres de sante : 150 
+Nombre de districts : 30 
+Nombre de regions : 10 
+
+--- Age des patients (ans) ---
+Moyenne  : 30.03 
+Mediane  : 30 
+Ecart-type : 17.26 
+Variance : 298 
+Min / Max : 0 / 95 
+Q1 / Q3  : 17 / 42 
+
+--- Cout du traitement ($) ---
+Moyenne  : 17.31 
+Mediane  : 16.41 
+Ecart-type : 8.42 
+Variance : 70.92 
+Min / Max : 2 / 42.56 
+Q1 / Q3  : 11.18 / 23.02 
+
+--- Distribution par tranche d'age ---
+
+    0-4 ans    5-14 ans   15-24 ans   25-44 ans   45-64 ans 65 ans et + 
+        8.1        11.8        19.3        40.5        17.5         2.8 
+
+--- Distribution par genre ---
+
+        Femme         Homme Non renseigné 
+         47.9          47.1           5.0 
+
+--- Distribution par type de consultation ---
+
+  Emergency   Follow-up  Outpatient    Prenatal Vaccination 
+       19.4        20.0        19.6        20.5        20.4 
+
+--- Distribution par statut d'assurance ---
+
+      Insured Non renseigné     Uninsured 
+         33.4           5.0          61.6 
+
+--- Taux global de rupture de stock ---
+18 %
+
+--- Correlation age / cout du traitement ---
+Coefficient de correlation (Pearson) : 0.02 
+
+--- Cout du traitement par region (resume) ---
+# A tibble: 10 × 4
+   region       moyenne mediane ecart_type
+   <chr>          <dbl>   <dbl>      <dbl>
+ 1 Littoral        17.6    16.4       8.59
+ 2 Extrême-Nord    17.5    16.4       8.7 
+ 3 Centre          17.4    16.4       8.57
+ 4 Nord-Ouest      17.3    16.4       8.16
+ 5 Nord            17.3    16.3       8.75
+ 6 Est             17.2    16.3       8.35
+ 7 Ouest           17.2    16.4       8.11
+ 8 Sud-Ouest       17.2    16.3       8.31
+ 9 Adamaoua        17.2    16.4       8.33
+10 Sud             17.2    16.3       8.34
+
+--- Qualite des donnees apres nettoyage ---
+Ages imputes (valeur aberrante remplacee par la mediane) : 49 
+Couts imputes (valeur manquante/aberrante remplacee par la mediane) : 555 
+Couts identifies comme aberrants (regle IQR) : 39 

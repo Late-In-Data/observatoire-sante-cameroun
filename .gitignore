@@ -1,0 +1,15 @@
+# Historique et sessions R
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+
+# Fichiers temporaires du système
+.DS_Store
+Thumbs.db
+
+# Fichiers de configuration locaux à l'outil utilisé pour développer ce projet
+.claude/
+
+# Fichiers de verrouillage Shiny (le cas échéant en local)
+/shiny_app/rsconnect/

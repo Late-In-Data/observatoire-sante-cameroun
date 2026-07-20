@@ -1,0 +1,175 @@
+/* =========================================================================
+   Observatoire Sante Cameroun - charte graphique
+   Palette : teal medical (#0f766e), bleu clinique (#2a78d6), fond clair (#f4f7fa)
+   ========================================================================= */
+
+:root{
+  --sante-teal: #0f766e;
+  --sante-teal-dark: #0b544e;
+  --sante-teal-light: #e6f5f3;
+  --sante-blue: #2a78d6;
+  --sante-ink: #0b1120;
+  --sante-ink2: #52514e;
+  --sante-muted: #8a94a6;
+  --sante-border: #e4e9f0;
+}
+
+html, body {
+  background: var(--sante-page-bg, #f4f7fa) !important;
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  color: var(--sante-ink);
+}
+
+/* ---------- Navbar ---------- */
+.navbar.bg-primary, .navbar.navbar-dark {
+  background: linear-gradient(100deg, var(--sante-teal-dark) 0%, var(--sante-teal) 55%, #14968c 100%) !important;
+  box-shadow: 0 2px 14px rgba(15, 118, 110, 0.25);
+  padding-top: .55rem;
+  padding-bottom: .55rem;
+}
+.navbar-brand {
+  font-weight: 700;
+  letter-spacing: .2px;
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+}
+.navbar-brand .brand-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px; height: 34px;
+  border-radius: 9px;
+  background: rgba(255,255,255,.16);
+}
+.navbar-brand .brand-sub {
+  font-weight: 400;
+  font-size: .72rem;
+  opacity: .85;
+  display: block;
+  letter-spacing: .3px;
+}
+.nav-link { font-weight: 500; }
+.nav-link.active { color: #fff !important; border-bottom: 2px solid #fff; }
+
+/* ---------- Sidebar (filtres) ---------- */
+.bslib-sidebar-layout > .sidebar {
+  background: #ffffff !important;
+  border-right: 1px solid var(--sante-border);
+}
+.sidebar .form-label, .sidebar label {
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--sante-teal-dark);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  margin-top: .35rem;
+}
+.sidebar-title {
+  font-size: .95rem;
+  font-weight: 700;
+  color: var(--sante-ink);
+  margin-bottom: .1rem;
+}
+.sidebar-caption {
+  font-size: .78rem;
+  color: var(--sante-muted);
+  margin-bottom: 1rem;
+}
+.selectize-input, .form-control {
+  border-radius: 8px !important;
+  border-color: var(--sante-border) !important;
+}
+.selectize-input.focus, .form-control:focus {
+  border-color: var(--sante-teal) !important;
+  box-shadow: 0 0 0 .18rem rgba(15,118,110,.15) !important;
+}
+.btn-reset {
+  background: var(--sante-teal-light);
+  color: var(--sante-teal-dark);
+  border: 1px solid rgba(15,118,110,.25);
+  font-weight: 600;
+  font-size: .82rem;
+  border-radius: 8px;
+  width: 100%;
+}
+.btn-reset:hover { background: var(--sante-teal); color: #fff; }
+
+/* ---------- Cards ---------- */
+.card, .bslib-value-box {
+  border: 1px solid var(--sante-border) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04), 0 1px 2px rgba(16,24,40,.04);
+  transition: box-shadow .15s ease, transform .15s ease;
+}
+.card:hover { box-shadow: 0 6px 18px rgba(16, 24, 40, 0.08); }
+.card-header {
+  background: #ffffff;
+  border-bottom: 1px solid var(--sante-border);
+  font-weight: 700;
+  color: var(--sante-ink);
+  font-size: .92rem;
+  letter-spacing: .01em;
+}
+
+/* ---------- KPI value boxes ---------- */
+.bslib-value-box {
+  border: none !important;
+  box-shadow: 0 4px 14px rgba(15, 118, 110, 0.16);
+}
+.bslib-value-box .value-box-title {
+  font-size: .72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  opacity: .92;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bslib-value-box .value-box-value {
+  font-size: 1.45rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bslib-value-box .value-box-showcase { opacity: .9; }
+.bslib-value-box .value-box-area { overflow: hidden; }
+.bslib-value-box p { font-size: .74rem; margin-bottom: 0; opacity: .9; line-height: 1.2; }
+
+/* ---------- Section headers inside pages ---------- */
+.section-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--sante-ink);
+  margin: .2rem 0 .1rem 0;
+}
+.section-subtitle {
+  font-size: .84rem;
+  color: var(--sante-muted);
+  margin-bottom: .8rem;
+}
+
+/* ---------- DataTable ---------- */
+table.dataTable thead th {
+  background: var(--sante-teal-light);
+  color: var(--sante-teal-dark);
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  border-bottom: none !important;
+}
+table.dataTable tbody tr:hover { background: #f3faf9 !important; }
+.dataTables_wrapper .form-control { border-radius: 8px; }
+
+/* ---------- Footer note ---------- */
+.app-footer {
+  font-size: .74rem;
+  color: var(--sante-muted);
+  text-align: center;
+  padding: 1.2rem 0 .6rem 0;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #c7d2de; border-radius: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
